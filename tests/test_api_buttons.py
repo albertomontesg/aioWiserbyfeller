@@ -253,3 +253,22 @@ def test_button_job_property(client_api_auth):
 
     assert with_job.job == 42
     assert without_job.job is None
+
+
+@pytest.mark.asyncio
+async def test_async_create_button_single_dict_response(
+    client_api_auth, mock_aioresponse
+):
+    """Test async_create_button normalizes a single dict response to a list."""
+    response_json = {"status": "success", "data": BUTTON_DATA}
+    request_json = {"device": "0000a98f", "channel": 0}
+
+    await prepare_test_authenticated(
+        mock_aioresponse, f"{BASE_URL}/buttons", "post", response_json, request_json
+    )
+
+    actual = await client_api_auth.async_create_button("0000a98f", 0)
+
+    assert len(actual) == 1
+    assert isinstance(actual[0], Button)
+    assert actual[0].id == 101
